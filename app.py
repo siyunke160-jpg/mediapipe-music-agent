@@ -27,6 +27,7 @@ GTZAN_AUDIO_DIR = os.path.join(APP_DIR, "datasets", "gtzan_audio")
 MUSIC_BOOK_FILE = os.path.join(APP_DIR, "datasets", "a_complete_history_of_music.txt")
 MERT_MODEL_DIR = os.getenv("MERT_MODEL_DIR", os.path.join(APP_DIR, "models", "mert-v2-fullsong"))
 GTZAN_MERT_INDEX_FILE = os.path.join(APP_DIR, "gtzan_mert_fullsong_7001f76_index.json")
+ENABLE_LOCAL_PATH_INPUTS = os.getenv("MUSIC_AGENT_LOCAL_PATH_INPUTS") == "1"
 
 DEFAULT_BRIEF = {
     "theory_level": None,
@@ -887,14 +888,9 @@ with st.sidebar:
     "[获取 CloseAI API Key](https://referer.shadowai.xyz/r/1066098)"
     model = st.selectbox("模型", ["gpt-4o-mini", "gpt-5.4"])
 
-    st.subheader("1. 本地 MIDI MCP 配置")
-    mcp_cmd = st.text_input("启动命令", value=sys.executable)
-    default_mcp_script = os.path.join(APP_DIR, "midi_generator_server.py")
-    mcp_script = st.text_input(
-        "midi_generator_server.py 路径（支持填文件夹或 .py 文件）",
-        value=default_mcp_script,
-        placeholder="/path/to/daw-midi-generator-mcp/midi_generator_server.py",
-    )
+    st.subheader("1. MIDI 作曲服务")
+    mcp_cmd = sys.executable
+    mcp_script = os.path.join(APP_DIR, "midi_generator_server.py")
     if st.button("连接本地 MIDI MCP", use_container_width=True):
         try:
             connect_midi(mcp_cmd, mcp_script)
@@ -909,10 +905,11 @@ with st.sidebar:
     use_audio_rag = st.checkbox("🎧 纯音频匹配 RAG（GTZAN + MERT-v2-FullSong）")
     audio_dir = GTZAN_AUDIO_DIR
     if use_audio_rag:
-        audio_dir = st.text_input(
-            "本地音频数据集文件夹路径（放入 .wav 文件）",
-            value=GTZAN_AUDIO_DIR,
-        )
+        if ENABLE_LOCAL_PATH_INPUTS:
+            audio_dir = st.text_input(
+                "本地音频数据集文件夹路径（放入 .wav 文件）",
+                value=GTZAN_AUDIO_DIR,
+            )
         has_audio_idx = os.path.exists(GTZAN_MERT_INDEX_FILE)
         if has_audio_idx:
             size_mb = os.path.getsize(GTZAN_MERT_INDEX_FILE) / (1024 * 1024)
@@ -931,10 +928,11 @@ with st.sidebar:
     use_text_rag = st.checkbox("📚 本地音乐史文字 RAG（整书索引）")
     text_path = MUSIC_BOOK_FILE
     if use_text_rag:
-        text_path = st.text_input(
-            "本地图书/文档路径（支持 .txt / .md / .pdf 或文件夹）",
-            value=MUSIC_BOOK_FILE,
-        )
+        if ENABLE_LOCAL_PATH_INPUTS:
+            text_path = st.text_input(
+                "本地图书/文档路径（支持 .txt / .md / .pdf 或文件夹）",
+                value=MUSIC_BOOK_FILE,
+            )
         has_text_idx = os.path.exists(LOCAL_INDEX_FILE)
         if has_text_idx:
             size_mb = os.path.getsize(LOCAL_INDEX_FILE) / (1024 * 1024)
