@@ -3,7 +3,13 @@
 
 用中文描述音乐意境，和智能体确认方案，再由本地 MIDI MCP 编曲并生成混音 WAV。试听后，可以用 MediaPipe 打四拍改变速度，对照播放原版与手势版。
 
-## 启动
+## 在线体验
+
+**[打开 MediaPipe 音乐共创智能体](https://mediapipe-music-agent.streamlit.app/)**
+
+示例音乐和手势打拍可以直接体验。生成新曲时，在应用侧栏填写你自己的 CloseAI API Key。
+
+## 本地启动
 
 在项目目录用 Python 3.11 运行：
 
@@ -23,6 +29,6 @@ python3.11 -m venv .venv
 
 ## 可选音乐库
 
-纯音频相似度检索使用 [MERT-v2-FullSong](https://huggingface.co/m-a-p/MERT-v2-FullSong)。安装 `torch==2.6.0 torchaudio==2.6.0 transformers==4.53.2 soundfile`，将模型文件放到 `models/mert-v2-fullsong/`，或启动时用 `MERT_MODEL_DIR` 指向已下载模型。再在侧栏选择 WAV 曲库并建立索引。模型权重和外部曲库不随程序分发。
+纯音频相似度检索使用 [MERT-v2-FullSong](https://huggingface.co/m-a-p/MERT-v2-FullSong)。安装 `torch==2.6.0 torchaudio==2.6.0 transformers==4.53.2 soundfile`，将模型文件放到 `models/mert-v2-fullsong/`，或启动时用 `MERT_MODEL_DIR` 指向已下载模型。默认从项目的 `datasets/gtzan_audio/` 读取 WAV 曲库。仅在可信的本机环境中，可设置 `MUSIC_AGENT_LOCAL_PATH_INPUTS=1` 后在侧栏填写自定义路径。模型权重和外部曲库不随程序分发。
 
 本地 MIDI 服务基于 [daw-midi-generator-mcp](https://github.com/s2d01/daw-midi-generator-mcp)，随附其许可证。
